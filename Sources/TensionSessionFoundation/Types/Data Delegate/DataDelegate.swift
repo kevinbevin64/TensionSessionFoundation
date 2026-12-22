@@ -31,7 +31,8 @@ final public class DataDelegate {
         do {
             container = try ModelContainer(
                 for: WorkoutManager.self,
-                     Workout.self,
+                     TemplateWorkout.self,
+                     HistoricalWorkout.self,
                      Exercise.self,
                      UserInfo.self,
                      Exercise.Catalog.self,

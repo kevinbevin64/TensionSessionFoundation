@@ -12,29 +12,20 @@ import SwiftData
 public final class WorkoutManager {
     
     @Transient
-    public var sortedTemplates: [Workout] {
-        unsortedTemplates.sorted { $0.order < $1.order }
+    public var sortedTemplates: [TemplateWorkout] {
+        unsortedTemplateWorkouts.sorted { $0.order < $1.order }
     }
     
     @Transient
-    public var sortedHistory: [Workout] {
-        unsortedHistory.sorted {
-            
-            guard let firstInstant = $0.startInstant,
-                  let secondInstant = $1.startInstant else {
-                assertionFailure()
-                return true
-            }
-            
-            return firstInstant > secondInstant
-        }
+    public var sortedHistory: [HistoricalWorkout] {
+        unsortedHistoricalWorkouts.sorted { $0.startInstant > $1.startInstant }
     }
     
     @Relationship(deleteRule: .cascade)
-    public var unsortedTemplates: [Workout]
+    public var unsortedTemplateWorkouts: [TemplateWorkout]
     
     @Relationship(deleteRule: .cascade)
-    var unsortedHistory: [Workout]
+    var unsortedHistoricalWorkouts: [HistoricalWorkout]
     
     @Transient
     var save: () throws -> Void = {}
@@ -46,16 +37,7 @@ public final class WorkoutManager {
             if let backingTemplateBuffer {
                 return backingTemplateBuffer
             } else {
-                let templateBuffer = TemplateBuffer() { id2 in
-                    if self.sortedTemplates.contains(where: { $0.id2 == id2 }) {
-                        self.lastUsedId2 = id2
-                    }
-                } onEmptying: {
-                    self.lastUsedId2 = nil
-                }
-                if let freshTemplate = freshTemplate(){
-                    templateBuffer.insert(freshTemplate)
-                }
+                let templateBuffer = TemplateBuffer()
                 backingTemplateBuffer = templateBuffer
                 return templateBuffer
             }
@@ -86,18 +68,32 @@ public final class WorkoutManager {
     
     @Transient
     @MainActor
-    var lastUsedId2: UUID?
+    var templateSelection: TemplateSelection {
+        get {
+            if let backingTemplateSelection {
+                return backingTemplateSelection
+            } else {
+                let templateSelection = TemplateSelection()
+                backingTemplateSelection = templateSelection
+                return templateSelection
+            }
+        }
+    }
+    
+    @Transient
+    @MainActor
+    private var backingTemplateSelection: TemplateSelection?
     
     init(
-        templates: [Workout],
-        history: [Workout],
+        templates: [TemplateWorkout],
+        history: [HistoricalWorkout],
     ) {
-        self.unsortedTemplates = templates
-        self.unsortedHistory = history
+        self.unsortedTemplateWorkouts = templates
+        self.unsortedHistoricalWorkouts = history
     }
     
     init() {
-        self.unsortedTemplates = []
-        self.unsortedHistory = []
+        self.unsortedTemplateWorkouts = []
+        self.unsortedHistoricalWorkouts = []
     }
 }

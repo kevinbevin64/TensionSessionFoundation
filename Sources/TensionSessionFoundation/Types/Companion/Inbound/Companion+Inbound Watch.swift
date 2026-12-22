@@ -55,19 +55,19 @@ extension Companion {
         }
     }
     
-    func receiveNewTemplate(_ workout: Workout.DTO) {
+    func receiveNewTemplate(_ workout: TemplateWorkout.DTO) {
         
-        workoutManager?.addWorkout(Workout(fromDTO: workout))
+        workoutManager?.addWorkout(TemplateWorkout(fromDTO: workout))
     }
     
-    func receiveEditedTemplate(_ workout: Workout.DTO) {
+    func receiveEditedTemplate(_ workout: TemplateWorkout.DTO) {
         
-        workoutManager?.editTemplate(accordingTo: Workout(fromDTO: workout))
+        workoutManager?.editTemplate(accordingTo: TemplateWorkout(fromDTO: workout))
     }
     
     func receiveTemplateToBeDeleted(_ id2: UUID) {
         
-        guard let workout = workoutManager?.unsortedTemplates.first(
+        guard let workout = workoutManager?.unsortedTemplateWorkouts.first(
             where: { $0.id2 == id2 }
         ) else {
             return
@@ -80,7 +80,7 @@ extension Companion {
         
         guard case .notMatched(let workouts) = syncStatus else { return }
         
-        workoutManager?.overwriteTemplates(workouts.map { Workout(fromDTO: $0) })
+        workoutManager?.overwriteTemplates(workouts.map { TemplateWorkout(fromDTO: $0) })
     }
     
     func receiveExerciseCatalogHashCheckReply(_ syncStatus: SyncStatus.ExerciseCatalog) {
@@ -100,13 +100,13 @@ extension Companion {
         switch approvalStatus {
 
         case .approved(let workout):
-            workoutManager?.editTemplate(accordingTo: Workout(fromDTO: workout))
+            workoutManager?.editTemplate(accordingTo: TemplateWorkout(fromDTO: workout))
 
         case .denied(let workout):
-            workoutManager?.editTemplate(accordingTo: Workout(fromDTO: workout))
+            workoutManager?.editTemplate(accordingTo: TemplateWorkout(fromDTO: workout))
 
         case .nonexistent(id2: let id2):
-            guard let workout = workoutManager?.unsortedTemplates.first(
+            guard let workout = workoutManager?.unsortedTemplateWorkouts.first(
                 where: { $0.id2 == id2 }
             ) else {
                 return
