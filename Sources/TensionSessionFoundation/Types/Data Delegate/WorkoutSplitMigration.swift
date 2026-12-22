@@ -17,7 +17,7 @@ nonisolated enum WorkoutSplitMigration {
         for manager in try context.fetch(FetchDescriptor<StoreV2_3.WorkoutManager>()) {
             
             manager.unsortedTemplateWorkouts.append(
-                contentsOf: manager.unsortedTemplates.map(templateWorkout(from:))
+                contentsOf: manager.unsortedTemplates.map { templateWorkout(from: $0) }
             )
             manager.unsortedHistoricalWorkouts.append(
                 contentsOf: historicalWorkouts(from: manager.unsortedHistory)
@@ -37,7 +37,7 @@ nonisolated enum WorkoutSplitMigration {
             id2: workout.id2,
             order: workout.order,
             name: workout.name,
-            exercises: workout.unsortedExercises.map(copy(of:))
+            exercises: workout.unsortedExercises.map { copy(of: $0) }
         )
     }
     
@@ -69,7 +69,7 @@ nonisolated enum WorkoutSplitMigration {
                     id2: id2,
                     name: workout.name,
                     startInstant: startInstant,
-                    plannedExercises: workout.unsortedExercises.map(copy(of:)),
+                    plannedExercises: workout.unsortedExercises.map { copy(of: $0) },
                     unplannedExercises: []
                 )
             }
