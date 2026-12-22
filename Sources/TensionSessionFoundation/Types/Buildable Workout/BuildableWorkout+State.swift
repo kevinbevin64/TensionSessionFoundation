@@ -8,7 +8,7 @@
 public extension BuildableWorkout {
     
     nonisolated
-    enum State {
+    enum State: Codable {
         
         case unstarted
         
