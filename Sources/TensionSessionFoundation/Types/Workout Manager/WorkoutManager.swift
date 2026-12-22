@@ -37,16 +37,7 @@ public final class WorkoutManager {
             if let backingTemplateBuffer {
                 return backingTemplateBuffer
             } else {
-                let templateBuffer = TemplateBuffer() { id2 in
-                    if self.sortedTemplates.contains(where: { $0.id2 == id2 }) {
-                        self.lastUsedId2 = id2
-                    }
-                } onEmptying: {
-                    self.lastUsedId2 = nil
-                }
-                if let freshTemplate = freshTemplate(){
-                    templateBuffer.insert(freshTemplate)
-                }
+                let templateBuffer = TemplateBuffer()
                 backingTemplateBuffer = templateBuffer
                 return templateBuffer
             }
@@ -77,7 +68,21 @@ public final class WorkoutManager {
     
     @Transient
     @MainActor
-    var lastUsedId2: UUID?
+    var templateSelection: TemplateSelection {
+        get {
+            if let backingTemplateSelection {
+                return backingTemplateSelection
+            } else {
+                let templateSelection = TemplateSelection()
+                backingTemplateSelection = templateSelection
+                return templateSelection
+            }
+        }
+    }
+    
+    @Transient
+    @MainActor
+    private var backingTemplateSelection: TemplateSelection?
     
     init(
         templates: [TemplateWorkout],

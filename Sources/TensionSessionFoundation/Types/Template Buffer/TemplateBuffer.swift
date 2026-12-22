@@ -10,23 +10,14 @@ import Foundation
 @Observable
 final public class TemplateBuffer {
     
-    public private(set) var selection: Selection?
+    public private(set) var selection: BuildableWorkout?
     
     public private(set) var lastSetCompletion: LastSetCompletion?
     
     public let healthKitManager: HealthKitManager
     
-    var onInsertion: (UUID) -> Void
-    
-    var onEmptying: () -> Void
-    
-    public init(
-        onInsertion: @escaping (UUID) -> Void,
-        onEmptying: @escaping () -> Void
-    ) {
+    public init() {
         self.healthKitManager = HealthKitManager()
-        self.onInsertion = onInsertion
-        self.onEmptying = onEmptying
     }
 }
 
@@ -40,32 +31,20 @@ public extension TemplateBuffer {
     
     var isReadyToEvictFinishedWorkout: Bool {
         guard let selection else { return false }
-        return selection.state == .ended && selection.buildableWorkout?.startInstant != nil
-    }
-    
-    func insert(_ template: TemplateWorkout) {
-        
-        insert(.template(template))
-        onInsertion(template.id2)
+        return selection.state == .ended && selection.startInstant != nil
     }
     
     func insert(_ workout: BuildableWorkout) {
         
         assert(workout.state == .unstarted)
         assert(workout.startInstant == nil)
-        
-        insert(.buildable(workout))
-    }
-    
-    private func insert(_ newSelection: Selection) {
-        
         assert(lastSetCompletion == nil)
         
         if let selection {
             assert(selection.state == .unstarted || selection.state == .ended)
         }
         
-        selection = newSelection
+        selection = workout
         healthKitManager.selectionDidReset()
     }
     
@@ -81,7 +60,6 @@ public extension TemplateBuffer {
         lastSetCompletion = nil
         selection = nil
         healthKitManager.selectionDidReset()
-        onEmptying()
     }
     
     func start() {
@@ -93,52 +71,45 @@ public extension TemplateBuffer {
             return
         }
         
-        let workout: BuildableWorkout = {
-            switch selection {
-            case .template(let template): return BuildableWorkout(from: template)
-            case .buildable(let workout): return workout
-            }
-        }()
+        selection.start()
         
-        workout.start()
-        self.selection = .buildable(workout)
         healthKitManager.start()
     }
     
     func pause() {
         
-        guard let workout = selection?.buildableWorkout else {
+        guard let selection else {
             assertionFailure()
             return
         }
         
-        workout.pause()
+        selection.pause()
         
         healthKitManager.pause()
     }
     
     func resume() {
         
-        guard let workout = selection?.buildableWorkout else {
+        guard let selection else {
             assertionFailure()
             return
         }
         
-        workout.resume()
+        selection.resume()
         
         healthKitManager.resume()
     }
     
     func end(saveWorkout: Bool) {
         
-        guard let workout = selection?.buildableWorkout else {
+        guard let selection else {
             assertionFailure()
             return
         }
         
         lastSetCompletion = nil
         
-        workout.end()
+        selection.end()
         
         healthKitManager.end(saveWorkout: saveWorkout)
     }
@@ -154,10 +125,7 @@ public extension TemplateBuffer {
             lastSetCompletion = nil
         }
 
-        switch selection {
-        case .template(let template): template.deleteExercise(withId2: id2)
-        case .buildable(let workout): workout.deleteExercise(withId2: id2)
-        }
+        selection.deleteExercise(withId2: id2)
     }
 
     func updateLastSetCompletion(
