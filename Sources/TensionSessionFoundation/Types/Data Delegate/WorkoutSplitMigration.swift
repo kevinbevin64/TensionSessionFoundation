@@ -69,7 +69,8 @@ nonisolated enum WorkoutSplitMigration {
                     id2: id2,
                     name: workout.name,
                     startInstant: startInstant,
-                    exercises: workout.unsortedExercises.map(copy(of:))
+                    plannedExercises: workout.unsortedExercises.map(copy(of:)),
+                    unplannedExercises: []
                 )
             }
     }
