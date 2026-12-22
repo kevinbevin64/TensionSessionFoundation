@@ -30,12 +30,8 @@ public extension BuildableWorkout {
         )
     }
     
-    func deleteExercise(withId2 id2: UUID) {
+    func deleteUnplannedExercise(withId2 id2: UUID) {
         
-        if plannedExercises.contains(where: { $0.id2 == id2 }) {
-            plannedExercises.deleteExercise(withId2: id2)
-        } else {
-            unplannedExercises.deleteExercise(withId2: id2)
-        }
+        unplannedExercises.deleteExercise(withId2: id2)
     }
 }
