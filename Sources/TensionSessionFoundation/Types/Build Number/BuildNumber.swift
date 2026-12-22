@@ -9,8 +9,7 @@ import Foundation
 
 nonisolated enum BuildNumber {
     
-    static func get() -> Int {
-        
+    static let current: Int = {
         guard let text = Bundle.main.infoDictionary?["CFBundleVersion"] as? String,
               let buildNumber = Int(text) else {
             assertionFailure()
@@ -18,5 +17,5 @@ nonisolated enum BuildNumber {
         }
         
         return buildNumber
-    }
+    }()
 }

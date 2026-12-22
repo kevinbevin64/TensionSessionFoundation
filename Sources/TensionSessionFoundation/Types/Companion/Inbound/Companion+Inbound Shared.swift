@@ -40,7 +40,7 @@ extension Companion {
         DispatchQueue.main.async { [weak self] in
 
             guard let instruction = try? SyncInstruction(fromDictionary: dictionary),
-                  instruction.buildNumber == BuildNumber.get(),
+                  instruction.buildNumber == BuildNumber.current,
                   let operation = instruction.inbound else
             {
                 return
