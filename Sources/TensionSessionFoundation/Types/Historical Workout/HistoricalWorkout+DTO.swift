@@ -18,8 +18,8 @@ public extension HistoricalWorkout {
         
         public var startInstant: Date
         
-        // Not called `sortedExercises`, so history from a device that hasn't updated yet fails to
-        // decode. Its workouts still have their old id2s and would be added as duplicates.
+        // Not called `sortedExercises`, so a workout sent before the update but received after it
+        // fails to decode. It still has its old id2 and would be added as a duplicate.
         public var exercises: [Exercise.DTO]
     }
     
