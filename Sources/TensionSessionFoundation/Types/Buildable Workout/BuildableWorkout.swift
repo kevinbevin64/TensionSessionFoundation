@@ -14,6 +14,10 @@ public final class BuildableWorkout {
     
     public let parentId2: UUID?
     
+    public var isBlank: Bool {
+        parentId2 == nil
+    }
+    
     public let name: String
     
     public internal(set) var state: State
