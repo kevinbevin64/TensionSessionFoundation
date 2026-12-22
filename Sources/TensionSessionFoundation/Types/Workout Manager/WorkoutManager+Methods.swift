@@ -70,7 +70,7 @@ public extension WorkoutManager {
         assert(templateBuffer.isReadyToEvictFinishedWorkout)
         
         guard let workout = templateBuffer.selection,
-              let historicalWorkout = HistoricalWorkout(from: workout) else {
+              let historicalWorkout = workout.convertToHistoricalWorkout() else {
             assertionFailure()
             return nil
         }
