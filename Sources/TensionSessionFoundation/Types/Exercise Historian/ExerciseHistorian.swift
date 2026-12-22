@@ -96,7 +96,7 @@ public class ExerciseHistorian {
                 await Task.yield()
             }
 
-            guard let exercise = historicalWorkout.exerciseMatching(searchRule: searchRule) else {
+            guard let exercise = historicalWorkout.getExerciseMatching(searchRule: searchRule) else {
                 continue
             }
 
