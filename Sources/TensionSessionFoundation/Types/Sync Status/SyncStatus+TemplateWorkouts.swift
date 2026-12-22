@@ -11,6 +11,6 @@ extension SyncStatus {
         
         case matched
         
-        case notMatched([Workout.DTO])
+        case notMatched([TemplateWorkout.DTO])
     }
 }

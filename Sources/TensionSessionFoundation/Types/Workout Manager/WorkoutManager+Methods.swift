@@ -11,20 +11,36 @@ import Foundation
 @MainActor
 public extension WorkoutManager {
     
-    @discardableResult
-    func createNewTemplate(called name: String) -> Workout {
+    var selectedTemplate: TemplateWorkout? {
         
-        let newTemplate = Workout(
-            order: unsortedTemplates.count,
+        return unsortedTemplateWorkouts.first(where: { $0.id2 == templateSelection.id2 }) ?? sortedTemplates.first
+    }
+    
+    func selectTemplate(_ template: TemplateWorkout) {
+        
+        assert(templateBuffer.canSelectionBeBlindlyOverwritten)
+        
+        templateBuffer.clearSelection()
+        templateSelection.id2 = template.id2
+    }
+    
+    func startWorkout(from template: TemplateWorkout) {
+        
+        selectTemplate(template)
+        templateBuffer.insert(BuildableWorkout(from: template))
+        templateBuffer.start()
+    }
+    
+    @discardableResult
+    func createNewTemplate(called name: String) -> TemplateWorkout {
+        
+        let newTemplate = TemplateWorkout(
+            order: unsortedTemplateWorkouts.count,
             name: name
         )
 
-        unsortedTemplates.append(newTemplate)
+        unsortedTemplateWorkouts.append(newTemplate)
 
-        if templateBuffer.selection == nil {
-            templateBuffer.insert(newTemplate)
-        }
-        
         do {
             try save()
         } catch {
@@ -35,85 +51,47 @@ public extension WorkoutManager {
     }
     
     @discardableResult
-    func useBlankTemplate() -> Workout {
+    func useBlankTemplate() -> BuildableWorkout {
         
-        let blankTemplate = Workout(order: 0, name: "Blank Workout")
-        templateBuffer.insert(blankTemplate)
-        return blankTemplate
+        let blankWorkout = BuildableWorkout.blank()
+        templateBuffer.insert(blankWorkout)
+        
+        return blankWorkout
     }
     
     func deleteTemplate(withId2 id2: UUID) {
 
-        if let selection = templateBuffer.selection,
-           selection.id2 == id2 && selection.state == .unstarted
-        {
-            templateBuffer.clearSelection()
-        }
-
-        unsortedTemplates.removeAll { $0.id2 == id2 }
+        unsortedTemplateWorkouts.removeAll { $0.id2 == id2 }
         setTemplateOrder()
     }
     
-    func rememberHistoricalWorkout() -> Workout? {
-
-        guard let workout = templateBuffer.selection else {
+    func rememberHistoricalWorkout() -> HistoricalWorkout? {
+        
+        assert(templateBuffer.isReadyToEvictFinishedWorkout)
+        
+        guard let workout = templateBuffer.selection,
+              let historicalWorkout = HistoricalWorkout(from: workout) else {
             assertionFailure()
             return nil
         }
-        assert(templateBuffer.isReadyToEvictFinishedWorkout)
         
-        workout.id2 = UUID()
-        for exercise in workout.unsortedExercises {
-            exercise.id2 = UUID()
-        }
+        unsortedHistoricalWorkouts.append(historicalWorkout)
+        exerciseHistorian.adjust(accordingTo: historicalWorkout)
         
-        unsortedHistory.append(workout)
-        exerciseHistorian.adjust(accordingTo: workout)
-        
-        if let freshTemplate = freshTemplate() {
-            templateBuffer.insert(freshTemplate)
-        } else {
-            templateBuffer.clearSelection()
-        }
+        templateBuffer.clearSelection()
         
         try? save()
-
-        return workout
+        
+        return historicalWorkout
     }
     
     func forgetFinishedWorkout() {
         
         assert(templateBuffer.isReadyToEvictFinishedWorkout)
         
-        if let freshTemplate = freshTemplate() {
-            templateBuffer.insert(freshTemplate)
-        } else {
-            templateBuffer.clearSelection()
-        }
+        templateBuffer.clearSelection()
         
         try? save()
-    }
-    
-    func freshTemplate() -> Workout? {
-        
-        guard let lastUsedId2 else {
-            if let first = sortedTemplates.first {
-                print(first.id2)
-                assert(first.state == .unstarted)
-            }
-            return sortedTemplates.first
-        }
-        
-        guard let workoutIndex = unsortedTemplates.firstIndex(
-            where: { $0.id2 == lastUsedId2 }
-        ) else {
-            if let first = sortedTemplates.first {
-                assert(first.state == .unstarted)
-            }
-            return sortedTemplates.first
-        }
-        
-        return unsortedTemplates[workoutIndex]
     }
     
     func isTemplateOrderValid() -> Bool {
@@ -147,26 +125,22 @@ public extension WorkoutManager {
     
     func getHistoricalWorkoutsHash() -> HistoricalWorkoutsHash {
         
-        let dtos = sortedHistory.map { $0.getDTO() }
+        let id2s = unsortedHistoricalWorkouts.map { $0.id2.uuidString }.sorted()
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
-        let data = try? encoder.encode(dtos)
+        let data = try? encoder.encode(id2s)
         let digest = Data(SHA256.hash(data: data ?? Data()))
         let hash = HistoricalWorkoutsHash(digest: digest)
         
         return hash
     }
     
-    func add(_ workout: Workout) {
+    func add(_ workout: TemplateWorkout) {
         
-        workout.order = unsortedTemplates.count
+        workout.order = unsortedTemplateWorkouts.count
 
-        unsortedTemplates.append(workout)
+        unsortedTemplateWorkouts.append(workout)
 
-        if templateBuffer.selection == nil {
-            templateBuffer.insert(workout)
-        }
-        
         try? save()
     }
 }
@@ -176,100 +150,57 @@ public extension WorkoutManager {
 @MainActor
 extension WorkoutManager {
     
-    func addWorkout(_ workout: Workout) {
+    func addWorkout(_ workout: TemplateWorkout) {
         
-        workout.order = unsortedTemplates.count
+        workout.order = unsortedTemplateWorkouts.count
 
-        unsortedTemplates.append(workout)
+        unsortedTemplateWorkouts.append(workout)
 
-        if templateBuffer.selection == nil {
-            templateBuffer.insert(workout)
-        }
-        
         try? save()
     }
     
-    func editTemplate(accordingTo workout: Workout) {
+    func editTemplate(accordingTo workout: TemplateWorkout) {
         
-        guard let index = unsortedTemplates.firstIndex(where: {
+        guard let index = unsortedTemplateWorkouts.firstIndex(where: {
             $0.id2 == workout.id2
         }) else {
             return
         }
         
-        let actualWorkout: Workout = unsortedTemplates[index]
+        let actualWorkout: TemplateWorkout = unsortedTemplateWorkouts[index]
         
         actualWorkout.name = workout.name
-        assert(workout.state == .unstarted)
-        assert(workout.startInstant == nil)
         actualWorkout.unsortedExercises = workout.unsortedExercises
         
         try? save()
     }
     
-    func deleteTemplate(_ workout: Workout) {
+    func deleteTemplate(_ workout: TemplateWorkout) {
         
         let id2 = workout.id2
         
-        unsortedTemplates.removeAll { $0.id2 == id2 }
+        unsortedTemplateWorkouts.removeAll { $0.id2 == id2 }
         setTemplateOrder()
 
-        if let selection = templateBuffer.selection,
-           selection.id2 == id2 && selection.state == .unstarted
-        {
-            if let freshTemplate = freshTemplate() {
-                templateBuffer.insert(freshTemplate)
-            } else {
-                templateBuffer.clearSelection()
-            }
-        }
-        
         try? save()
     }
     
-    func addHistoricalWorkout(_ workout: Workout) {
+    func addHistoricalWorkout(_ workout: HistoricalWorkout) {
         
-        guard workout.state == .ended, workout.startInstant != nil else {
-            assertionFailure()
-            return
-        }
-        
-        let dto = workout.getDTO()
-        if unsortedHistory.contains(where: { $0.getDTO() == dto }) == false {
-            unsortedHistory.append(workout)
+        if unsortedHistoricalWorkouts.contains(where: { $0.id2 == workout.id2 }) == false {
+            unsortedHistoricalWorkouts.append(workout)
             exerciseHistorian.adjust(accordingTo: workout)
         }
         
         try? save()
     }
     
-    func overwriteTemplates(_ templates: [Workout]) {
+    func overwriteTemplates(_ templates: [TemplateWorkout]) {
         
         print("Overwriting templates with \(templates.count) templates")
         
-        
-        if let selection = templateBuffer.selection,
-           selection.state == .unstarted
-        {
-            templateBuffer.clearSelection()
-        }
-        
-        unsortedTemplates.removeAll()
-        unsortedTemplates.append(contentsOf: templates)
-        
-        if let freshTemplate = freshTemplate() {
-            
-            if let selection = templateBuffer.selection {
-                
-                if selection.state == .unstarted {
-                    
-                    templateBuffer.insert(freshTemplate)
-                }
-            } else {
-                
-                templateBuffer.insert(freshTemplate)
-            }
-        }
+        unsortedTemplateWorkouts.removeAll()
+        unsortedTemplateWorkouts.append(contentsOf: templates)
         
         try? save()
     }

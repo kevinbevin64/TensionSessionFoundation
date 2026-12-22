@@ -28,15 +28,22 @@ final public class DataDelegate {
     
     public init(isStoredInMemoryOnly: Bool) {
         
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: isStoredInMemoryOnly)
+        
+        if isStoredInMemoryOnly == false {
+            WorkoutSplitMigration.backUpStoreIfNeeded(at: configuration.url)
+        }
+        
         do {
             container = try ModelContainer(
                 for: WorkoutManager.self,
-                     Workout.self,
+                     TemplateWorkout.self,
+                     HistoricalWorkout.self,
                      Exercise.self,
                      UserInfo.self,
                      Exercise.Catalog.self,
                 migrationPlan: DataDelegateMigrationPlan.self,
-                configurations: .init(isStoredInMemoryOnly: isStoredInMemoryOnly)
+                configurations: configuration
             )
             context = container.mainContext
         } catch {

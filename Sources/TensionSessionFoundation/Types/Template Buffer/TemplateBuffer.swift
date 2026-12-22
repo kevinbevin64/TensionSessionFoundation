@@ -10,23 +10,14 @@ import Foundation
 @Observable
 final public class TemplateBuffer {
     
-    public private(set) var selection: Workout?
+    public private(set) var selection: BuildableWorkout?
     
     public private(set) var lastSetCompletion: LastSetCompletion?
     
     public let healthKitManager: HealthKitManager
     
-    var onInsertion: (UUID) -> Void
-    
-    var onEmptying: () -> Void
-    
-    public init(
-        onInsertion: @escaping (UUID) -> Void,
-        onEmptying: @escaping () -> Void
-    ) {
+    public init() {
         self.healthKitManager = HealthKitManager()
-        self.onInsertion = onInsertion
-        self.onEmptying = onEmptying
     }
 }
 
@@ -43,20 +34,18 @@ public extension TemplateBuffer {
         return selection.state == .ended && selection.startInstant != nil
     }
     
-    func insert(_ template: Workout) {
+    func insert(_ workout: BuildableWorkout) {
         
-        print("This template has \(template.sortedExercises.count) exercises")
-        
-        assert(template.state == .unstarted)
-        assert(template.startInstant == nil)
+        assert(workout.state == .unstarted)
+        assert(workout.startInstant == nil)
         assert(lastSetCompletion == nil)
+        
         if let selection {
             assert(selection.state == .unstarted || selection.state == .ended)
         }
         
-        selection = template
+        selection = workout
         healthKitManager.selectionDidReset()
-        onInsertion(template.id2)
     }
     
     func clearSelection() {
@@ -71,7 +60,6 @@ public extension TemplateBuffer {
         lastSetCompletion = nil
         selection = nil
         healthKitManager.selectionDidReset()
-        onEmptying()
     }
     
     func start() {
@@ -79,21 +67,6 @@ public extension TemplateBuffer {
         assert(lastSetCompletion == nil)
         
         guard let selection else {
-            assertionFailure()
-            return
-        }
-        
-        let copy = Workout(
-            id2: selection.id2,
-            order: 0,
-            name: selection.name,
-            state: selection.state,
-            startInstant: selection.startInstant,
-            exercises: selection.sortedExercises.duplicated()
-        )
-        self.selection = copy
-        
-        guard let selection = self.selection else {
             assertionFailure()
             return
         }

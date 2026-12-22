@@ -58,14 +58,14 @@ extension Companion {
 
 extension Companion {
     
-    func receiveHistoricalWorkout(_ workout: Workout.DTO) {
+    func receiveHistoricalWorkout(_ workout: HistoricalWorkout.DTO) {
 
         guard let workoutManager else {
             assertionFailure()
             return
         }
 
-        workoutManager.addHistoricalWorkout(Workout(fromDTO: workout))
+        workoutManager.addHistoricalWorkout(HistoricalWorkout(fromDTO: workout))
     }
 
     func receiveHistoricalWorkoutsHashCheckRequest(
@@ -111,9 +111,9 @@ extension Companion {
             return
         }
 
-        let workoutsMissingHere: [Workout.DTO] = companionHistoricalWorkouts.filter { workout in
-            let workoutIsPresentHere = workoutManager.unsortedHistory.contains(where: {
-                $0.getDTO() == workout
+        let workoutsMissingHere: [HistoricalWorkout.DTO] = companionHistoricalWorkouts.filter { workout in
+            let workoutIsPresentHere = workoutManager.unsortedHistoricalWorkouts.contains(where: {
+                $0.id2 == workout.id2
             })
 
             if workoutIsPresentHere { return false }
@@ -121,7 +121,7 @@ extension Companion {
         }
 
         for workout in workoutsMissingHere {
-            workoutManager.addHistoricalWorkout(Workout(fromDTO: workout))
+            workoutManager.addHistoricalWorkout(HistoricalWorkout(fromDTO: workout))
         }
     }
 }
