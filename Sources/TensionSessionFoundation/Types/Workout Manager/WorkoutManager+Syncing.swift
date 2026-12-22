@@ -29,6 +29,7 @@ extension WorkoutManager {
         
         let actualWorkout: TemplateWorkout = unsortedTemplateWorkouts[index]
         
+        actualWorkout.order = workout.order
         actualWorkout.name = workout.name
         actualWorkout.unsortedExercises = workout.unsortedExercises
         
