@@ -12,7 +12,9 @@ extension HistoricalWorkout {
     
     func getExerciseMatching(searchRule: ExerciseHistorian.SearchRule) -> Exercise? {
         
-        return sortedExercises.first(where: { exercise in
+        let exercises = unsortedPlannedExercises + unsortedUnplannedExercises
+        
+        return exercises.first(where: { exercise in
             
             guard (exercise.kind == searchRule.kind
                    && exercise.setDetails.isEmpty == false
