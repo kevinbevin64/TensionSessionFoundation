@@ -114,7 +114,7 @@ public extension TemplateBuffer {
         healthKitManager.end(saveWorkout: saveWorkout)
     }
 
-    func deleteExercise(withId2 id2: UUID) {
+    func deleteUnplannedExercise(withId2 id2: UUID) {
 
         guard let selection else {
             assertionFailure()
@@ -125,7 +125,7 @@ public extension TemplateBuffer {
             lastSetCompletion = nil
         }
 
-        selection.deleteExercise(withId2: id2)
+        selection.deleteUnplannedExercise(withId2: id2)
     }
 
     func updateLastSetCompletion(
