@@ -18,23 +18,38 @@ public final class HistoricalWorkout {
     public var startInstant: Date
     
     public var sortedExercises: [Exercise] {
-        unsortedExercises.sorted {
+        sortedPlannedExercises + sortedUnplannedExercises
+    }
+    
+    public var sortedPlannedExercises: [Exercise] {
+        unsortedPlannedExercises.sorted {
+            $0.order < $1.order
+        }
+    }
+    
+    public var sortedUnplannedExercises: [Exercise] {
+        unsortedUnplannedExercises.sorted {
             $0.order < $1.order
         }
     }
     
     @Relationship(deleteRule: .cascade)
-    public internal(set) var unsortedExercises: [Exercise]
+    public internal(set) var unsortedPlannedExercises: [Exercise]
+    
+    @Relationship(deleteRule: .cascade)
+    public internal(set) var unsortedUnplannedExercises: [Exercise]
     
     public init(
         id2: UUID,
         name: String,
         startInstant: Date,
-        exercises: [Exercise]
+        plannedExercises: [Exercise],
+        unplannedExercises: [Exercise]
     ) {
         self.id2 = id2
         self.name = name
         self.startInstant = startInstant
-        self.unsortedExercises = exercises
+        self.unsortedPlannedExercises = plannedExercises
+        self.unsortedUnplannedExercises = unplannedExercises
     }
 }
