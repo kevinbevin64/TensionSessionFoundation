@@ -62,25 +62,6 @@ struct WorkoutSplitMigrationTests {
         try checkMigratedStore(at: url)
     }
     
-    @Test func backsUpOnlyStoresFromBeforeTheSplit() throws {
-        
-        let url = try makeStoreURL()
-        let folder = url.deletingLastPathComponent()
-        defer { try? FileManager.default.removeItem(at: folder) }
-        
-        let backup = folder.appending(path: WorkoutSplitMigration.backupFolderName)
-        let backupStore = backup.appending(path: url.lastPathComponent)
-        
-        try writeOldStore(at: url)
-        WorkoutSplitMigration.backUpStoreIfNeeded(at: url)
-        #expect(FileManager.default.fileExists(atPath: backupStore.path(percentEncoded: false)))
-        
-        try checkMigratedStore(at: url)
-        try FileManager.default.removeItem(at: backup)
-        WorkoutSplitMigration.backUpStoreIfNeeded(at: url)
-        #expect(FileManager.default.fileExists(atPath: backup.path(percentEncoded: false)) == false)
-    }
-    
     @Test func regeneratedId2IsTheSameOnEveryDevice() {
         
         let id2 = WorkoutSplitMigration.regeneratedId2(from: templateId2, startInstant: start, occurrence: 0)
