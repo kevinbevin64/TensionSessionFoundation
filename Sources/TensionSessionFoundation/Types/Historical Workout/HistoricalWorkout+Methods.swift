@@ -33,7 +33,7 @@ extension HistoricalWorkout {
         )
     }
     
-    func exerciseMatching(searchRule: ExerciseHistorian.SearchRule) -> Exercise? {
+    func getExerciseMatching(searchRule: ExerciseHistorian.SearchRule) -> Exercise? {
         
         return unsortedExercises.first(where: { exercise in
             
