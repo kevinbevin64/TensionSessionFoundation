@@ -13,7 +13,7 @@ public struct SyncInstruction: Codable {
     
     init(_ operation: Outbound) {
         
-        self.buildNumber = BuildNumber.get()
+        self.buildNumber = BuildNumber.current
         
         #if os(iOS)
         self.operation = .phoneToWatch(operation)
