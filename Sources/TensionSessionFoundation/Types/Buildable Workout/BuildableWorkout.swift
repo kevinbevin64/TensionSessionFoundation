@@ -24,10 +24,6 @@ public final class BuildableWorkout {
     
     public internal(set) var unplannedExercises: [Exercise]
     
-    public var sortedExercises: [Exercise] {
-        plannedExercises.sortedByOrder + unplannedExercises.sortedByOrder
-    }
-    
     public init(
         id2: UUID,
         parentId2: UUID?,
