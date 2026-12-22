@@ -19,17 +19,18 @@ extension HistoricalWorkout {
             return nil
         }
         
-        let exercises = workout.sortedExercises.duplicated()
-        for (i, exercise) in exercises.enumerated() {
+        let plannedExercises = workout.plannedExercises.duplicated()
+        let unplannedExercises = workout.unplannedExercises.duplicated()
+        for exercise in plannedExercises + unplannedExercises {
             exercise.id2 = UUID()
-            exercise.order = i
         }
         
         self.init(
             id2: workout.id2,
             name: workout.name,
             startInstant: startInstant,
-            exercises: exercises
+            plannedExercises: plannedExercises,
+            unplannedExercises: unplannedExercises
         )
     }
     
