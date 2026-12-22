@@ -14,7 +14,7 @@ public final class BuildableWorkout {
     
     public let parentId2: UUID?
     
-    public var name: String
+    public let name: String
     
     public internal(set) var state: State
     
