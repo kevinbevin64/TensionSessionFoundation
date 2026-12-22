@@ -17,10 +17,6 @@ public final class HistoricalWorkout {
     
     public var startInstant: Date
     
-    public var sortedExercises: [Exercise] {
-        sortedPlannedExercises + sortedUnplannedExercises
-    }
-    
     public var sortedPlannedExercises: [Exercise] {
         unsortedPlannedExercises.sorted {
             $0.order < $1.order

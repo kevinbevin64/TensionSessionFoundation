@@ -26,7 +26,7 @@ public extension BuildableWorkout {
             repsPlanned: repsPlanned,
             weightPlanned: weightPlanned,
             catalog: catalog,
-            utilizedKinds: sortedExercises.map { $0.kind }
+            utilizedKinds: (plannedExercises + unplannedExercises).map { $0.kind }
         )
     }
     
