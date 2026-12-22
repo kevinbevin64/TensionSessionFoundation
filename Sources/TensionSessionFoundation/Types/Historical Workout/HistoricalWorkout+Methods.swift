@@ -35,7 +35,7 @@ extension HistoricalWorkout {
     
     func getExerciseMatching(searchRule: ExerciseHistorian.SearchRule) -> Exercise? {
         
-        return unsortedExercises.first(where: { exercise in
+        return sortedExercises.first(where: { exercise in
             
             guard (exercise.kind == searchRule.kind
                    && exercise.setDetails.isEmpty == false
