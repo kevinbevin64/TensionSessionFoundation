@@ -101,7 +101,7 @@ public class ExerciseHistorian {
                 continue
             }
 
-            guard let exercise = historicalWorkout.getExerciseMatching(searchRule: searchRule) else {
+            guard let exercise = historicalWorkout.exerciseMatching(searchRule: searchRule) else {
                 continue
             }
 

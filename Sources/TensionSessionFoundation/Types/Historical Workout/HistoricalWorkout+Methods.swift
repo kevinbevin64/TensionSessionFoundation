@@ -10,7 +10,6 @@ import Foundation
 @MainActor
 extension HistoricalWorkout {
     
-<<<<<<< HEAD
     convenience init?(from workout: BuildableWorkout) {
         
         assert(workout.state == .ended)
@@ -34,10 +33,7 @@ extension HistoricalWorkout {
         )
     }
     
-    func exerciseMatching(searchRule: ExerciseHistorian.SearchRule) -> Exercise? {
-=======
     func getExerciseMatching(searchRule: ExerciseHistorian.SearchRule) -> Exercise? {
->>>>>>> feature/split-workout-types-2-template-and-history
         
         return unsortedExercises.first(where: { exercise in
             
