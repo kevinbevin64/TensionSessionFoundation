@@ -183,7 +183,7 @@ struct WorkoutSplitMigrationTests {
             #expect(manager.sortedHistory.allSatisfy { $0.sortedUnplannedExercises.isEmpty })
             
             let exercises = manager.sortedTemplates.flatMap(\.sortedExercises)
-                + manager.sortedHistory.flatMap(\.sortedExercises)
+                + manager.sortedHistory.flatMap { $0.sortedPlannedExercises + $0.sortedUnplannedExercises }
             #expect(exercises.count == 5)
             #expect(exercises.allSatisfy { $0.id2 == exerciseId2 })
             #expect(exercises.reduce(0) { $0 + $1.setDetails.count } == 6)
