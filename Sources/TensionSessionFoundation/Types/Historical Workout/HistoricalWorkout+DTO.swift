@@ -18,9 +18,9 @@ public extension HistoricalWorkout {
         
         public var startInstant: Date
         
-        // Not called `sortedExercises`, so a workout sent before the update but received after it
-        // fails to decode. It still has its old id2 and would be added as a duplicate.
-        public var exercises: [Exercise.DTO]
+        public var plannedExercises: [Exercise.DTO]
+        
+        public var unplannedExercises: [Exercise.DTO]
     }
     
     func getDTO() -> DTO {
@@ -29,7 +29,8 @@ public extension HistoricalWorkout {
             id2: id2,
             name: name,
             startInstant: startInstant,
-            exercises: sortedExercises.map { $0.getDTO() }
+            plannedExercises: sortedPlannedExercises.map { $0.getDTO() },
+            unplannedExercises: sortedUnplannedExercises.map { $0.getDTO() }
         )
     }
     
@@ -39,7 +40,8 @@ public extension HistoricalWorkout {
             id2: dto.id2,
             name: dto.name,
             startInstant: dto.startInstant,
-            exercises: dto.exercises.map { Exercise(fromDTO: $0) }
+            plannedExercises: dto.plannedExercises.map { Exercise(fromDTO: $0) },
+            unplannedExercises: dto.unplannedExercises.map { Exercise(fromDTO: $0) }
         )
     }
 }

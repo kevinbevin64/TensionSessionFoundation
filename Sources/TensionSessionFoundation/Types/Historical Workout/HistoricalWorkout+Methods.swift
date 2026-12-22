@@ -19,23 +19,24 @@ extension HistoricalWorkout {
             return nil
         }
         
-        let exercises = workout.sortedExercises.duplicated()
-        for (i, exercise) in exercises.enumerated() {
+        let plannedExercises = workout.plannedExercises.duplicated()
+        let unplannedExercises = workout.unplannedExercises.duplicated()
+        for exercise in plannedExercises + unplannedExercises {
             exercise.id2 = UUID()
-            exercise.order = i
         }
         
         self.init(
             id2: workout.id2,
             name: workout.name,
             startInstant: startInstant,
-            exercises: exercises
+            plannedExercises: plannedExercises,
+            unplannedExercises: unplannedExercises
         )
     }
     
     func getExerciseMatching(searchRule: ExerciseHistorian.SearchRule) -> Exercise? {
         
-        return unsortedExercises.first(where: { exercise in
+        return sortedExercises.first(where: { exercise in
             
             guard (exercise.kind == searchRule.kind
                    && exercise.setDetails.isEmpty == false
