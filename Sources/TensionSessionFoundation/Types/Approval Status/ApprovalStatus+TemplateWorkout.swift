@@ -11,9 +11,9 @@ extension ApprovalStatus {
 
     enum TemplateWorkout: Codable & WatchTransferrable {
 
-        case approved(Workout.DTO)
+        case approved(TensionSessionFoundation.TemplateWorkout.DTO)
 
-        case denied(Workout.DTO)
+        case denied(TensionSessionFoundation.TemplateWorkout.DTO)
 
         case nonexistent(id2: UUID)
     }

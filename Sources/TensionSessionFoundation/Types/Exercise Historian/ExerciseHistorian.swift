@@ -75,7 +75,7 @@ public class ExerciseHistorian {
         return sortedExerciseHistory
     }
 
-    public func adjust(accordingTo newlyCompletedWorkout: Workout) {
+    public func adjust(accordingTo newlyCompletedWorkout: HistoricalWorkout) {
 
         // FIXME: Make this fine-grained
         // Invalidating the dictionary is okay for now and achieves the same end result
@@ -96,18 +96,13 @@ public class ExerciseHistorian {
                 await Task.yield()
             }
 
-            guard let startInstant = historicalWorkout.startInstant else {
-                assertionFailure()
-                continue
-            }
-
             guard let exercise = historicalWorkout.exerciseMatching(searchRule: searchRule) else {
                 continue
             }
 
             sortedExerciseHistory.append(
                 HistoricalExercise(
-                    startInstant: startInstant,
+                    startInstant: historicalWorkout.startInstant,
                     exercise: exercise
                 )
             )

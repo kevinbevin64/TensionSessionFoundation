@@ -60,7 +60,7 @@ extension Companion {
 
 public extension Companion {
 
-    func addHistoricalWorkout(_ workout: Workout) {
+    func addHistoricalWorkout(_ workout: HistoricalWorkout) {
 
         send(.addHistoricalWorkout(workout: workout.getDTO()))
     }

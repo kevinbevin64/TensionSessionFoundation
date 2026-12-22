@@ -35,8 +35,8 @@ public extension Companion {
     }
 
     func requestTemplateWorkoutEditApproval(
-        former formerWorkout: Workout,
-        final finalWorkout: Workout
+        former formerWorkout: TemplateWorkout,
+        final finalWorkout: TemplateWorkout
     ) {
 
         let formerWorkoutDTO = formerWorkout.getDTO()

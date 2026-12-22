@@ -119,8 +119,8 @@ extension Companion {
     }
 
     func receiveTemplateWorkoutEditApprovalRequest(
-        _ formerWorkout: Workout.DTO,
-        _ finalWorkout: Workout.DTO
+        _ formerWorkout: TemplateWorkout.DTO,
+        _ finalWorkout: TemplateWorkout.DTO
     ) -> [String: Any] {
 
         guard let workoutManager else {
@@ -130,19 +130,17 @@ extension Companion {
 
         let approvalStatus: ApprovalStatus.TemplateWorkout
 
-        if let phoneWorkout = workoutManager.unsortedTemplates.first(
+        if let phoneWorkout = workoutManager.unsortedTemplateWorkouts.first(
             where: { $0.id2 == formerWorkout.id2 }
         ) {
 
             let phoneWorkoutDTO = phoneWorkout.getDTO()
             let approved = formerWorkout.id2 == phoneWorkoutDTO.id2
                 && formerWorkout.name == phoneWorkoutDTO.name
-                && formerWorkout.state == phoneWorkoutDTO.state
-                && formerWorkout.startInstant == phoneWorkoutDTO.startInstant
                 && formerWorkout.sortedExercises == phoneWorkoutDTO.sortedExercises
 
             if approved {
-                workoutManager.editTemplate(accordingTo: Workout(fromDTO: finalWorkout))
+                workoutManager.editTemplate(accordingTo: TemplateWorkout(fromDTO: finalWorkout))
                 approvalStatus = .approved(finalWorkout)
             } else {
                 approvalStatus = .denied(phoneWorkoutDTO)

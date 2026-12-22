@@ -1,11 +1,11 @@
 //
-//  Workout+Error.swift
-//  TensionSession
+//  Exercise+Error.swift
+//  TensionSessionFoundation
 //
-//  Created by Kevin Chen on 8/22/26.
+//  Created by Kevin on 12/22/26.
 //
 
-public extension Workout {
+public extension Exercise {
     
     enum Error: Swift.Error {
         

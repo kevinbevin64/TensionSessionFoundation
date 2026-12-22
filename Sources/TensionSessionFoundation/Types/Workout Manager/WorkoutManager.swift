@@ -12,29 +12,20 @@ import SwiftData
 public final class WorkoutManager {
     
     @Transient
-    public var sortedTemplates: [Workout] {
-        unsortedTemplates.sorted { $0.order < $1.order }
+    public var sortedTemplates: [TemplateWorkout] {
+        unsortedTemplateWorkouts.sorted { $0.order < $1.order }
     }
     
     @Transient
-    public var sortedHistory: [Workout] {
-        unsortedHistory.sorted {
-            
-            guard let firstInstant = $0.startInstant,
-                  let secondInstant = $1.startInstant else {
-                assertionFailure()
-                return true
-            }
-            
-            return firstInstant > secondInstant
-        }
+    public var sortedHistory: [HistoricalWorkout] {
+        unsortedHistoricalWorkouts.sorted { $0.startInstant > $1.startInstant }
     }
     
     @Relationship(deleteRule: .cascade)
-    public var unsortedTemplates: [Workout]
+    public var unsortedTemplateWorkouts: [TemplateWorkout]
     
     @Relationship(deleteRule: .cascade)
-    var unsortedHistory: [Workout]
+    var unsortedHistoricalWorkouts: [HistoricalWorkout]
     
     @Transient
     var save: () throws -> Void = {}
@@ -89,15 +80,15 @@ public final class WorkoutManager {
     var lastUsedId2: UUID?
     
     init(
-        templates: [Workout],
-        history: [Workout],
+        templates: [TemplateWorkout],
+        history: [HistoricalWorkout],
     ) {
-        self.unsortedTemplates = templates
-        self.unsortedHistory = history
+        self.unsortedTemplateWorkouts = templates
+        self.unsortedHistoricalWorkouts = history
     }
     
     init() {
-        self.unsortedTemplates = []
-        self.unsortedHistory = []
+        self.unsortedTemplateWorkouts = []
+        self.unsortedHistoricalWorkouts = []
     }
 }

@@ -10,7 +10,7 @@ import Foundation
 @Observable
 final public class TemplateBuffer {
     
-    public private(set) var selection: Workout?
+    public private(set) var selection: Selection?
     
     public private(set) var lastSetCompletion: LastSetCompletion?
     
@@ -40,23 +40,33 @@ public extension TemplateBuffer {
     
     var isReadyToEvictFinishedWorkout: Bool {
         guard let selection else { return false }
-        return selection.state == .ended && selection.startInstant != nil
+        return selection.state == .ended && selection.buildableWorkout?.startInstant != nil
     }
     
-    func insert(_ template: Workout) {
+    func insert(_ template: TemplateWorkout) {
         
-        print("This template has \(template.sortedExercises.count) exercises")
+        insert(.template(template))
+        onInsertion(template.id2)
+    }
+    
+    func insert(_ workout: BuildableWorkout) {
         
-        assert(template.state == .unstarted)
-        assert(template.startInstant == nil)
+        assert(workout.state == .unstarted)
+        assert(workout.startInstant == nil)
+        
+        insert(.buildable(workout))
+    }
+    
+    private func insert(_ newSelection: Selection) {
+        
         assert(lastSetCompletion == nil)
+        
         if let selection {
             assert(selection.state == .unstarted || selection.state == .ended)
         }
         
-        selection = template
+        selection = newSelection
         healthKitManager.selectionDidReset()
-        onInsertion(template.id2)
     }
     
     func clearSelection() {
@@ -83,60 +93,52 @@ public extension TemplateBuffer {
             return
         }
         
-        let copy = Workout(
-            id2: selection.id2,
-            order: 0,
-            name: selection.name,
-            state: selection.state,
-            startInstant: selection.startInstant,
-            exercises: selection.sortedExercises.duplicated()
-        )
-        self.selection = copy
+        let workout: BuildableWorkout = {
+            switch selection {
+            case .template(let template): return BuildableWorkout(from: template)
+            case .buildable(let workout): return workout
+            }
+        }()
         
-        guard let selection = self.selection else {
-            assertionFailure()
-            return
-        }
-        
-        selection.start()
-        
+        workout.start()
+        self.selection = .buildable(workout)
         healthKitManager.start()
     }
     
     func pause() {
         
-        guard let selection else {
+        guard let workout = selection?.buildableWorkout else {
             assertionFailure()
             return
         }
         
-        selection.pause()
+        workout.pause()
         
         healthKitManager.pause()
     }
     
     func resume() {
         
-        guard let selection else {
+        guard let workout = selection?.buildableWorkout else {
             assertionFailure()
             return
         }
         
-        selection.resume()
+        workout.resume()
         
         healthKitManager.resume()
     }
     
     func end(saveWorkout: Bool) {
         
-        guard let selection else {
+        guard let workout = selection?.buildableWorkout else {
             assertionFailure()
             return
         }
         
         lastSetCompletion = nil
         
-        selection.end()
+        workout.end()
         
         healthKitManager.end(saveWorkout: saveWorkout)
     }
@@ -152,7 +154,10 @@ public extension TemplateBuffer {
             lastSetCompletion = nil
         }
 
-        selection.deleteExercise(withId2: id2)
+        switch selection {
+        case .template(let template): template.deleteExercise(withId2: id2)
+        case .buildable(let workout): workout.deleteExercise(withId2: id2)
+        }
     }
 
     func updateLastSetCompletion(
