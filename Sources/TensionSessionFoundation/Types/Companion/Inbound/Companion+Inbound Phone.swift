@@ -136,6 +136,7 @@ extension Companion {
 
             let phoneWorkoutDTO = phoneWorkout.getDTO()
             let approved = formerWorkout.id2 == phoneWorkoutDTO.id2
+                && formerWorkout.order == phoneWorkoutDTO.order
                 && formerWorkout.name == phoneWorkoutDTO.name
                 && formerWorkout.sortedExercises == phoneWorkoutDTO.sortedExercises
 
