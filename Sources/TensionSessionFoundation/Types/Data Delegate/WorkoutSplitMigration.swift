@@ -24,16 +24,16 @@ nonisolated enum WorkoutSplitMigration {
             )
         }
         
-        for workout in try context.fetch(FetchDescriptor<StoreV2.Workout>()) {
+        for workout in try context.fetch(FetchDescriptor<StoreV2_3.Workout>()) {
             context.delete(workout)
         }
         
         try context.save()
     }
     
-    private static func templateWorkout(from workout: StoreV2.Workout) -> TemplateWorkout {
+    private static func templateWorkout(from workout: StoreV2_3.Workout) -> StoreV2_3.TemplateWorkout {
         
-        return TemplateWorkout(
+        return StoreV2_3.TemplateWorkout(
             id2: workout.id2,
             order: workout.order,
             name: workout.name,
@@ -41,9 +41,9 @@ nonisolated enum WorkoutSplitMigration {
         )
     }
     
-    private static func historicalWorkouts(from workouts: [StoreV2.Workout]) -> [HistoricalWorkout] {
+    private static func historicalWorkouts(from workouts: [StoreV2_3.Workout]) -> [StoreV2_3.HistoricalWorkout] {
         
-        let datedWorkouts = workouts.compactMap { workout -> (workout: StoreV2.Workout, startInstant: Date)? in
+        let datedWorkouts = workouts.compactMap { workout -> (workout: StoreV2_3.Workout, startInstant: Date)? in
             
             guard let startInstant = workout.startInstant else {
                 print("Discarding a historical workout without a start time: \(workout.id2)")
@@ -65,7 +65,7 @@ nonisolated enum WorkoutSplitMigration {
                     id2 = regeneratedId2(from: workout.id2, startInstant: startInstant, occurrence: occurrence)
                 }
                 
-                return HistoricalWorkout(
+                return StoreV2_3.HistoricalWorkout(
                     id2: id2,
                     name: workout.name,
                     startInstant: startInstant,
@@ -94,9 +94,9 @@ nonisolated enum WorkoutSplitMigration {
         ))
     }
     
-    private static func copy(of exercise: Exercise) -> Exercise {
+    private static func copy(of exercise: StoreV2_3.Exercise) -> StoreV2_3.Exercise {
         
-        return Exercise(
+        return StoreV2_3.Exercise(
             id2: exercise.id2,
             order: exercise.order,
             kind: exercise.kind,

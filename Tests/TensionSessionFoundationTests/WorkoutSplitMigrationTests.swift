@@ -55,8 +55,8 @@ struct WorkoutSplitMigrationTests {
                 configurations: ModelConfiguration(schema: schema, url: url)
             )
             let context = ModelContext(container)
-            #expect(try context.fetchCount(FetchDescriptor<StoreV2.Workout>()) == 6)
-            #expect(try context.fetchCount(FetchDescriptor<HistoricalWorkout>()) == 0)
+            #expect(try context.fetchCount(FetchDescriptor<StoreV2_3.Workout>()) == 6)
+            #expect(try context.fetchCount(FetchDescriptor<StoreV2_3.HistoricalWorkout>()) == 0)
         }
         
         try checkMigratedStore(at: url)
@@ -122,7 +122,7 @@ struct WorkoutSplitMigrationTests {
             state: startInstant == nil ? .unstarted : .ended,
             startInstant: startInstant,
             exercises: [
-                Exercise(
+                StoreV2.Exercise(
                     id2: exerciseId2,
                     order: 0,
                     kind: Exercise.Catalog.Kind("Bench Press", isBuiltIn: true),
