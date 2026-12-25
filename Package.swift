@@ -21,6 +21,10 @@ let package = Package(
             name: "TensionSessionFoundation",
             targets: ["TensionSessionFoundation"]
         ),
+        .library(
+            name: "PhoneWatchLink",
+            targets: ["PhoneWatchLink"]
+        ),
     ],
     dependencies: [
         .package(url: "https://github.com/apple/swift-collections.git", from: "1.1.0"),
@@ -35,10 +39,16 @@ let package = Package(
             ],
             swiftSettings: settings
         ),
+        // Doesn't use `settings`: its work happens on WatchConnectivity's background thread, so it
+        // must not default to the main actor.
+        .target(
+            name: "PhoneWatchLink",
+            swiftSettings: [.swiftLanguageMode(.v6)]
+        ),
         .testTarget(
-            name: "TensionSessionFoundationTests",
-            dependencies: ["TensionSessionFoundation"],
-            swiftSettings: settings
+            name: "PhoneWatchLinkTests",
+            dependencies: ["PhoneWatchLink"],
+            swiftSettings: [.swiftLanguageMode(.v6)]
         ),
     ]
 )
