@@ -4,7 +4,7 @@ on:
     branches: ["claude/upbeat-shannon-lka9go"]
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-26
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
