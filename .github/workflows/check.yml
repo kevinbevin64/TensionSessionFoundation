@@ -1,0 +1,13 @@
+name: Temporary SDK check
+on: { push: { branches: ["claude/upbeat-shannon-lka9go"] } }
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: ls /Applications | grep Xcode; sudo xcode-select -s "$(ls -d /Applications/Xcode_2[6-9]*.app | sort -V | tail -1)"; xcodebuild -version; swift --version
+      - run: sed -i '' 's/swift-tools-version: 6.4/swift-tools-version: 6.2/' Package.swift
+      - run: for p in iOS watchOS; do xcodebuild build -scheme PhoneWatchLink -destination "generic/platform=$p" -skipPackagePluginValidation CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E 'error:|warning:|BUILD|does not' ; done
+      - run: Scripts/test-phone-watch-link.sh 2>&1 | grep -E 'error:|Test run|issue|rror' | head -30
+        if: always()
