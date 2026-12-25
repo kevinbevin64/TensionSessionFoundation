@@ -62,6 +62,10 @@
 - **Progress tracking** – See your weight trends for each exercise and monitor strength gains over time.  
 - **Apple Watch integration** – Seamlessly syncs data so you can track workouts on your phone or watch.  
 
+## PhoneWatchLink
+
+This package also contains a small, separate library for sending data between any iPhone app and its Watch app without losing or repeating anything. See [PhoneWatchLink.md](PhoneWatchLink.md).
+
 ## Why I Built Tension Session
 
 When I started going to the gym more regularly in college, I used a spreadsheet to log reps and weights. But spreadsheets designed for big screens were cumbersome on my phone. On top of that, I often lost track of time between sets while reading articles on my phone when resting between sets.   
