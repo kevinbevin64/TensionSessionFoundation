@@ -16,7 +16,7 @@ nonisolated enum StoreV2_2: VersionedSchema {
         [
             StoreV2.WorkoutManager.self,
             StoreV2.Workout.self,
-            Exercise.self,
+            StoreV2.Exercise.self,
             UserInfo.self,
             Exercise.Catalog.self
         ]
