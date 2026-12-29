@@ -9,12 +9,12 @@ extension SyncInstruction.Operation {
     
     enum WatchToPhone: Codable {
         
-        case addHistoricalWorkout(workout: Workout.DTO)
+        case addHistoricalWorkout(workout: HistoricalWorkout.DTO)
         case historicalWorkoutsHashCheckRequest(hash: WorkoutManager.HistoricalWorkoutsHash)
         case historicalWorkoutsHashCheckReply(status: SyncStatus.HistoricalWorkouts)
         case templateWorkoutsHashCheckRequest(hash: WorkoutManager.TemplateWorkoutsHash)
         case exerciseCatalogHashCheckRequest(hash: Exercise.Catalog.DTO.Hash)
-        case requestTemplateWorkoutEditApproval(former: Workout.DTO, final: Workout.DTO)
+        case requestTemplateWorkoutEditApproval(former: TemplateWorkout.DTO, final: TemplateWorkout.DTO)
 
         // User Info
 
