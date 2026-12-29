@@ -9,12 +9,13 @@ import SwiftData
 
 enum CurrentStore: VersionedSchema {
     
-    static let versionIdentifier = Schema.Version(2, 1, 0)
+    static let versionIdentifier = Schema.Version(2, 3, 0)
     
     static var models: [any PersistentModel.Type] {
         [
             WorkoutManager.self,
-            Workout.self,
+            TemplateWorkout.self,
+            HistoricalWorkout.self,
             Exercise.self,
             UserInfo.self,
             Exercise.Catalog.self
@@ -29,6 +30,8 @@ enum DataDelegateMigrationPlan: SchemaMigrationPlan {
             OldStore.self,
             StoreV2.self,
             StoreV2_1.self,
+            StoreV2_2.self,
+            StoreV2_3.self,
             CurrentStore.self
         ]
     }
@@ -37,7 +40,9 @@ enum DataDelegateMigrationPlan: SchemaMigrationPlan {
         [
             oldStoreToStoreV2,
             storeV2ToStoreV2_1,
-            storeV2_1ToCurrentStore
+            storeV2_1ToStoreV2_2,
+            storeV2_2ToStoreV2_3,
+            storeV2_3ToCurrentStore
         ]
     }
     
@@ -65,8 +70,22 @@ enum DataDelegateMigrationPlan: SchemaMigrationPlan {
         }
     )
     
-    static let storeV2_1ToCurrentStore = MigrationStage.lightweight(
+    static let storeV2_1ToStoreV2_2 = MigrationStage.lightweight(
         fromVersion: StoreV2_1.self,
-        toVersion: CurrentStore.self
+        toVersion: StoreV2_2.self
+    )
+    
+    static let storeV2_2ToStoreV2_3 = MigrationStage.lightweight(
+        fromVersion: StoreV2_2.self,
+        toVersion: StoreV2_3.self
+    )
+    
+    static let storeV2_3ToCurrentStore = MigrationStage.custom(
+        fromVersion: StoreV2_3.self,
+        toVersion: CurrentStore.self,
+        willMigrate: { context in
+            try WorkoutSplitMigration.prepare(context)
+        },
+        didMigrate: nil
     )
 }
