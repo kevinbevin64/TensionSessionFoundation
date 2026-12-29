@@ -14,9 +14,9 @@ nonisolated enum StoreV2_1: VersionedSchema {
     
     static var models: [any PersistentModel.Type] {
         [
-            WorkoutManager.self,
-            Workout.self,
-            Exercise.self,
+            StoreV2.WorkoutManager.self,
+            StoreV2.Workout.self,
+            StoreV2.Exercise.self,
             UserInfo.self,
             Exercise.Catalog.self
         ]

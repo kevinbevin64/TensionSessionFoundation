@@ -146,7 +146,7 @@ nonisolated enum OldStoreMigration {
     private static func apply(_ workouts: [WorkoutSnapshot], to context: ModelContext) throws {
         
         let catalog = Exercise.Catalog()
-        let manager = WorkoutManager()
+        let manager = StoreV2.WorkoutManager()
         
         let templates = workouts
             .filter(\.isTemplate)
@@ -179,12 +179,12 @@ nonisolated enum OldStoreMigration {
         _ workout: WorkoutSnapshot,
         order: Int,
         catalog: Exercise.Catalog,
-        state: Workout.State,
+        state: StoreV2.Workout.State,
         startInstant: Date?
-    ) -> Workout {
+    ) -> StoreV2.Workout {
         
         let exercises = workout.exercises.enumerated().map { index, exercise in
-            Exercise(
+            StoreV2.Exercise(
                 id2: exercise.id,
                 order: index,
                 kind: kind(named: exercise.name, catalog: catalog),
@@ -196,7 +196,7 @@ nonisolated enum OldStoreMigration {
             )
         }
         
-        return Workout(
+        return StoreV2.Workout(
             id2: workout.id,
             order: order,
             name: workout.name,
