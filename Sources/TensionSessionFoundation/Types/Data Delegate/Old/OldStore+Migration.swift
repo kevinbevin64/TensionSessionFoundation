@@ -184,7 +184,7 @@ nonisolated enum OldStoreMigration {
     ) -> StoreV2.Workout {
         
         let exercises = workout.exercises.enumerated().map { index, exercise in
-            Exercise(
+            StoreV2.Exercise(
                 id2: exercise.id,
                 order: index,
                 kind: kind(named: exercise.name, catalog: catalog),

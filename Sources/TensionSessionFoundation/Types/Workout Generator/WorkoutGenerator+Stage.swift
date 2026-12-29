@@ -12,7 +12,7 @@ public extension WorkoutGenerator {
         
         case ready
         case active
-        case done(Workout, String)
+        case done(TemplateWorkout, String)
         case errored(Error)
 
         public var caseIndex: Int {

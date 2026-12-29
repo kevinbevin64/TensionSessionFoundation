@@ -7,9 +7,13 @@
 
 public struct SyncInstruction: Codable {
     
+    var buildNumber: Int
+    
     var operation: Operation
     
     init(_ operation: Outbound) {
+        
+        self.buildNumber = BuildNumber.current
         
         #if os(iOS)
         self.operation = .phoneToWatch(operation)
