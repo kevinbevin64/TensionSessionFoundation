@@ -95,7 +95,7 @@ public final class WorkoutGenerator {
                 return
             }
             
-            let workout: Workout
+            let workout: TemplateWorkout
             do {
                 workout = try self.workout(from: generatedWorkout)
                 stage = .done(workout, generatedWorkout.description)
@@ -270,7 +270,7 @@ public final class WorkoutGenerator {
     
     private func workout(
         from generatedWorkout: GeneratedWorkout
-    ) throws -> Workout {
+    ) throws -> TemplateWorkout {
 
         var exercises = [Exercise]()
         var usedKindNames: Set<String> = []
@@ -325,12 +325,10 @@ public final class WorkoutGenerator {
             }
         }
 
-        return Workout(
+        return TemplateWorkout(
             id2: UUID(),
             order: 0,
             name: generatedWorkout.name,
-            state: .unstarted,
-            startInstant: nil,
             exercises: exercises
         )
     }
