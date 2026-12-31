@@ -18,7 +18,12 @@ public final class WorkoutManager {
     
     @Transient
     public var sortedHistory: [HistoricalWorkout] {
-        unsortedHistoricalWorkouts.sorted { $0.startInstant > $1.startInstant }
+        unsortedHistoricalWorkouts.sorted {
+            if $0.startInstant != $1.startInstant {
+                return $0.startInstant > $1.startInstant
+            }
+            return $0.id2.uuidString < $1.id2.uuidString
+        }
     }
     
     @Relationship(deleteRule: .cascade)
