@@ -47,6 +47,9 @@ extension Companion {
         case .addHistoricalWorkout(let workout):
             receiveHistoricalWorkout(workout)
 
+        case .editHistoricalWorkout(let workout):
+            receiveEditedHistoricalWorkout(workout)
+
         case .deleteHistoricalWorkout(let id2):
             receiveHistoricalWorkoutToBeDeleted(id2)
 
@@ -77,6 +80,11 @@ extension Companion {
         }
         
         workoutManager?.deleteTemplate(workout)
+    }
+    
+    func receiveEditedHistoricalWorkout(_ workout: HistoricalWorkout.DTO) {
+        
+        workoutManager?.editHistoricalWorkout(accordingTo: workout)
     }
     
     func receiveHistoricalWorkoutToBeDeleted(_ id2: UUID) {
