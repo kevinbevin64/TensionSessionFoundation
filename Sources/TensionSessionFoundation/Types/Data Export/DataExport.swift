@@ -19,30 +19,30 @@ public struct DataExport: Codable, Equatable {
         
         var templateWorkouts: [TemplateWorkout.DTO] = []
         var historicalWorkouts: [HistoricalWorkout.DTO] = []
-        var processedCount = 0
-        
-        func yieldIfNeeded() async throws {
-            
-            processedCount += 1
-            
-            if processedCount.isMultiple(of: Self.workoutsPerYield) {
-                await Task.yield()
-            }
-            
-            try Task.checkCancellation()
-        }
         
         for templateWorkout in workoutManager.sortedTemplates {
             templateWorkouts.append(templateWorkout.getDTO())
-            try await yieldIfNeeded()
+            try await Self.yieldIfNeeded(processedCount: templateWorkouts.count)
         }
         
         for historicalWorkout in workoutManager.sortedHistory {
             historicalWorkouts.append(historicalWorkout.getDTO())
-            try await yieldIfNeeded()
+            try await Self.yieldIfNeeded(
+                processedCount: templateWorkouts.count + historicalWorkouts.count
+            )
         }
         
         self.templateWorkouts = templateWorkouts
         self.historicalWorkouts = historicalWorkouts
+    }
+    
+    @MainActor
+    private static func yieldIfNeeded(processedCount: Int) async throws {
+        
+        if processedCount.isMultiple(of: workoutsPerYield) {
+            await Task.yield()
+        }
+        
+        try Task.checkCancellation()
     }
 }
