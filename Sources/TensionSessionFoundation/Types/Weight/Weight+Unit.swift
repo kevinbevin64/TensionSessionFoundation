@@ -10,7 +10,7 @@ import Foundation
 nonisolated
 public extension Weight {
     
-    nonisolated enum Unit: String, Codable, Sendable {
+    nonisolated enum Unit: String, Codable, CaseIterable, Sendable {
         
         case kilograms
         case pounds

@@ -7,6 +7,7 @@
 
 public extension Exercise {
     
+    nonisolated
     enum Equipment: String, Codable, CaseIterable {
         
         case dumbbell
