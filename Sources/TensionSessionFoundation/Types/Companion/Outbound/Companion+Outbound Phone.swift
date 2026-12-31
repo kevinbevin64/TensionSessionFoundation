@@ -23,6 +23,11 @@ public extension Companion {
         send(.deleteTemplateWorkout(id2: workout.id2))
     }
     
+    func editHistoricalWorkout(_ workout: HistoricalWorkout) {
+        
+        send(.editHistoricalWorkout(workout: workout.getDTO()))
+    }
+    
     func deleteHistoricalWorkout(_ workout: HistoricalWorkout) {
         
         send(.deleteHistoricalWorkout(id2: workout.id2))

@@ -46,6 +46,23 @@ public extension WorkoutManager {
         return historicalWorkout
     }
     
+    func editHistoricalWorkout(accordingTo workout: HistoricalWorkout.DTO) {
+        
+        guard let actualWorkout = unsortedHistoricalWorkouts.first(where: {
+            $0.id2 == workout.id2
+        }) else {
+            return
+        }
+        
+        actualWorkout.name = workout.name
+        actualWorkout.startInstant = workout.startInstant
+        actualWorkout.unsortedPlannedExercises = workout.plannedExercises.map { Exercise(fromDTO: $0) }
+        actualWorkout.unsortedUnplannedExercises = workout.unplannedExercises.map { Exercise(fromDTO: $0) }
+        exerciseHistorian.clear()
+        
+        try? save()
+    }
+    
     func deleteHistoricalWorkout(withId2 id2: UUID) {
         
         unsortedHistoricalWorkouts.removeAll { $0.id2 == id2 }

@@ -20,6 +20,7 @@ extension SyncInstruction.Operation {
         case templateWorkoutEditApproval(status: ApprovalStatus.TemplateWorkout)
 
         case addHistoricalWorkout(workout: HistoricalWorkout.DTO)
+        case editHistoricalWorkout(workout: HistoricalWorkout.DTO)
         case deleteHistoricalWorkout(id2: UUID)
         case historicalWorkoutsHashCheckRequest(hash: WorkoutManager.HistoricalWorkoutsHash)
         case historicalWorkoutsHashCheckReply(status: SyncStatus.HistoricalWorkouts)
