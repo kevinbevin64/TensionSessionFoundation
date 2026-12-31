@@ -46,6 +46,14 @@ public extension WorkoutManager {
         return historicalWorkout
     }
     
+    func deleteHistoricalWorkout(withId2 id2: UUID) {
+        
+        unsortedHistoricalWorkouts.removeAll { $0.id2 == id2 }
+        exerciseHistorian.clear()
+        
+        try? save()
+    }
+    
     func forgetFinishedWorkout() {
         
         assert(templateBuffer.isReadyToEvictFinishedWorkout)
