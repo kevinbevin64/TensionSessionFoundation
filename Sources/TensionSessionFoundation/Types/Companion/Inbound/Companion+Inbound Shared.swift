@@ -121,6 +121,18 @@ extension Companion {
             return true
         }
 
+        #if os(watchOS)
+        let workoutsDifferentHere: [HistoricalWorkout.DTO] = companionHistoricalWorkouts.filter { workout in
+            workoutManager.unsortedHistoricalWorkouts.contains(where: {
+                $0.id2 == workout.id2 && $0.getDTO() != workout
+            })
+        }
+
+        for workout in workoutsDifferentHere {
+            workoutManager.editHistoricalWorkout(accordingTo: workout)
+        }
+        #endif // os(watchOS)
+
         for workout in workoutsMissingHere {
             workoutManager.addHistoricalWorkout(HistoricalWorkout(fromDTO: workout))
         }

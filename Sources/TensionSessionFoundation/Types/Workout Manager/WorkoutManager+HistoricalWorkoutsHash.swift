@@ -29,10 +29,10 @@ public extension WorkoutManager {
     
     func getHistoricalWorkoutsHash() -> HistoricalWorkoutsHash {
         
-        let id2s = unsortedHistoricalWorkouts.map { $0.id2.uuidString }.sorted()
+        let dtos = sortedHistory.map { $0.getDTO() }
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
-        let data = try? encoder.encode(id2s)
+        let data = try? encoder.encode(dtos)
         let digest = Data(SHA256.hash(data: data ?? Data()))
         let hash = HistoricalWorkoutsHash(digest: digest)
         
