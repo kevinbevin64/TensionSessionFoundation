@@ -47,6 +47,9 @@ extension Companion {
         case .addHistoricalWorkout(let workout):
             receiveHistoricalWorkout(workout)
 
+        case .deleteHistoricalWorkout(let id2):
+            receiveHistoricalWorkoutToBeDeleted(id2)
+
         case .historicalWorkoutsHashCheckRequest(let hash):
             send(dictionary: receiveHistoricalWorkoutsHashCheckRequest(hash))
 
@@ -74,6 +77,11 @@ extension Companion {
         }
         
         workoutManager?.deleteTemplate(workout)
+    }
+    
+    func receiveHistoricalWorkoutToBeDeleted(_ id2: UUID) {
+        
+        workoutManager?.deleteHistoricalWorkout(withId2: id2)
     }
     
     func receiveTemplateWorkoutsHashCheckReply(_ syncStatus: SyncStatus.TemplateWorkouts) {

@@ -80,6 +80,11 @@ public class ExerciseHistorian {
         // FIXME: Make this fine-grained
         // Invalidating the dictionary is okay for now and achieves the same end result
 
+        clear()
+    }
+
+    func clear() {
+
         sortedExerciseHistories = [:]
         inFlightSearches = [:]
     }
