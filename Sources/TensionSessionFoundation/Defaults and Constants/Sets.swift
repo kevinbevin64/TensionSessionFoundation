@@ -7,5 +7,5 @@
 
 public enum Sets {
     
-    public static let options = Array(1...6)
+    public static let options = Array(1...20)
 }

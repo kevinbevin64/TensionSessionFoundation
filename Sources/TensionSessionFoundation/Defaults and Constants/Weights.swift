@@ -7,9 +7,11 @@
 
 public enum Weights {
     
+    public static let maxValue = 999.0
+    
     public static let valueOptions = Array(stride(
         from: 0.0,
-        through: 499.5,
+        through: maxValue,
         by: 0.5
     ))
 }
