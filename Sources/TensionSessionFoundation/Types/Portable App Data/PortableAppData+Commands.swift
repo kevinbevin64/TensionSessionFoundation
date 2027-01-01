@@ -9,11 +9,11 @@
 import Foundation
 import FoundationModels
 
-public extension PortableAppData {
+extension PortableAppData {
     
     @Generable(description: "A batch of changes to workouts.")
     nonisolated
-    struct Commands {
+    public struct Commands {
         
         let commands: [Command]
     }

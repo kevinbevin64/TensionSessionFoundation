@@ -14,6 +14,8 @@ public extension PortableAppData {
         public let export: Export
         
         let changes: [Change]
+        
+        public var actions: [Action] { changes.map { $0.action } }
     }
 }
 

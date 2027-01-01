@@ -144,6 +144,17 @@ struct PortableAppDataTests {
         _ = try preview(.addHistoricalWorkout(workout: makePastWorkout(setDetails: [])))
     }
     
+    @Test func listsTheActionsInOrder() throws {
+        
+        let actions = try preview(
+            .deleteHistoricalWorkout(id2: pastId2.uuidString),
+            .editTemplateWorkout(id2: pushId2.uuidString, workout: makePlan()),
+            .addTemplateWorkout(workout: makePlan())
+        ).actions
+        
+        #expect(actions == [.delete(.history), .edit(.template), .add(.template)])
+    }
+    
     // MARK: Invalid commands
     
     @Test func rejectsWorkoutsThatDoNotExist() {
