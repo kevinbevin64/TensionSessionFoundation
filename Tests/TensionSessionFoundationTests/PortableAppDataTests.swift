@@ -38,6 +38,18 @@ struct PortableAppDataTests {
         #expect(text.contains("Bench Press"))
     }
     
+    @Test func copiedResultSaysTheCommandsAreWaiting() throws {
+        
+        let text = try preview(.deleteTemplateWorkout(id2: legId2.uuidString)).getString()
+        
+        #expect(text.contains("waiting for my approval"))
+        #expect(text.contains("Number of commands waiting: 1."))
+        #expect(text.contains("# Data if the commands are applied"))
+        #expect(text.contains("# Command format"))
+        #expect(text.contains(pushId2.uuidString))
+        #expect(text.contains(legId2.uuidString) == false)
+    }
+    
     @Test func commandFormatIncludesTheGuides() throws {
         
         let data = try JSONEncoder().encode(Commands.generationSchema)

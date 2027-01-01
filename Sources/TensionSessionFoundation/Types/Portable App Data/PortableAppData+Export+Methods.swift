@@ -13,6 +13,30 @@ public extension PortableAppData.Export {
     
     func getString() throws -> String {
         
+        try getString(
+            instructions: PortableAppData.instructions,
+            dataTitle: "Data"
+        )
+    }
+}
+
+nonisolated
+public extension PortableAppData.Preview {
+    
+    func getString() throws -> String {
+        
+        try export.getString(
+            instructions: PortableAppData.previewInstructions(commandCount: changes.count),
+            dataTitle: "Data if the commands are applied"
+        )
+    }
+}
+
+nonisolated
+private extension PortableAppData.Export {
+    
+    func getString(instructions: String, dataTitle: String) throws -> String {
+        
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
         encoder.dateEncodingStrategy = .iso8601
@@ -23,13 +47,13 @@ public extension PortableAppData.Export {
         return """
             # Instructions
             
-            \(PortableAppData.instructions)
+            \(instructions)
             
             # Command format
             
             \(String(decoding: commandFormat, as: UTF8.self))
             
-            # Data
+            # \(dataTitle)
             
             \(String(decoding: data, as: UTF8.self))
             """
